@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 适配手机端，微信里打开不缩放 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>11-66抽号抽奖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .my-number {
+            text-align: center;
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .my-number span {
+            color: #e64340;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            height: 45px;
+            line-height: 45px;
+            text-align: center;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        .draw-btn {
+            background-color: #07c160;
+        }
+        .draw-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .check-btn {
+            background-color: #1989fa;
+        }
+        .max-number {
+            text-align: center;
+            font-size: 18px;
+            color: #333;
+            margin-top: 20px;
+        }
+        .max-number span {
+            color: #e64340;
+            font-size: 24px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">11-66随机抽号抽奖</div>
+        
+        <!-- 显示用户抽到的号码 -->
+        <div class="my-number">
+            你的号码：<span id="myNum">未抽取</span>
+        </div>
+        
+        <!-- 抽号按钮 -->
+        <button class="btn draw-btn" id="drawBtn" onclick="drawNumber()">
+            点击抽取号码（每人1次）
+        </button>
+        
+        <!-- 查看最大号码按钮 -->
+        <button class="btn check-btn" onclick="showMaxNumber()">
+            查看当前最大号码
+        </button>
+        
+        <!-- 显示最大号码 -->
+        <div class="max-number" id="maxNumBox" style="display: none;">
+            当前最大号码：<span id="maxNum">暂无</span>
+        </div>
+    </div>
+
+    <script>
+        // 初始化变量（从本地缓存读取）
+        let hasDrawn = localStorage.getItem('lottery_hasDrawn') === 'true'; // 是否已抽号
+        let myNumber = localStorage.getItem('lottery_myNumber'); // 自己的号码
+        let usedNumbers = JSON.parse(localStorage.getItem('lottery_usedNumbers')) || []; // 已抽的所有号码
+
+        // 页面加载时显示已抽的号码
+        window.onload = function() {
+            if (hasDrawn && myNumber) {
+                document.getElementById('myNum').innerText = myNumber;
+                document.getElementById('drawBtn').disabled = true;
+                document.getElementById('drawBtn').innerText = '已抽过（每人1次）';
+            }
+        }
+
+        // 抽号核心逻辑
+        function drawNumber() {
+            // 已抽过则提示
+            if (hasDrawn) {
+                alert('每人只能抽取1次号码哦！');
+                return;
+            }
+
+            // 生成11-66的所有号码
+            let allNumbers = [];
+            for (let i = 11; i <= 66; i++) {
+                allNumbers.push(i);
+            }
+
+            // 筛选未被抽取的号码
+            let availableNumbers = allNumbers.filter(num => !usedNumbers.includes(num));
+            
+            // 号码已抽完
+            if (availableNumbers.length === 0) {
+                alert('所有号码都被抽完啦！');
+                return;
+            }
+
+            // 随机选一个号码
+            let randomIndex = Math.floor(Math.random() * availableNumbers.length);
+            let luckyNum = availableNumbers[randomIndex];
+
+            // 保存数据到本地缓存
+            usedNumbers.push(luckyNum);
+            localStorage.setItem('lottery_usedNumbers', JSON.stringify(usedNumbers));
+            localStorage.setItem('lottery_myNumber', luckyNum);
+            localStorage.setItem('lottery_hasDrawn', 'true');
+
+            // 更新页面显示
+            hasDrawn = true;
+            myNumber = luckyNum;
+            document.getElementById('myNum').innerText = luckyNum;
+            document.getElementById('drawBtn').disabled = true;
+            document.getElementById('drawBtn').innerText = '已抽过（每人1次）';
+
+            // 抽号成功提示
+            alert(`恭喜！你抽到的号码是：${luckyNum}`);
+        }
+
+        // 查看当前最大号码
+        function showMaxNumber() {
+            document.getElementById('maxNumBox').style.display = 'block';
+            if (usedNumbers.length === 0) {
+                document.getElementById('maxNum').innerText = '暂无';
+                alert('还没有人抽取号码哦！');
+                return;
+            }
+            // 找出最大号码
+            let maxNum = Math.max(...usedNumbers);
+            document.getElementById('maxNum').innerText = maxNum;
+        }
+    </script>
+</body>
+</html>
